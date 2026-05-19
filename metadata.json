@@ -1,0 +1,8 @@
+{
+  "name": "PageGen AI - Premium Landing Page SaaS",
+  "description": "Plataforma SaaS ultra-premium para criação automática de Landing Pages de alta conversão usando IA, com checkout integrado e editor em tempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
