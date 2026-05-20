@@ -142,11 +142,19 @@ export function LandingPageRenderer({ config, pageId, preview, exportMode }: Ren
           >
             {config.heroImage ? (
                <motion.div 
-                  animate={{ y: [0, -20, 0] }}
-                  transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-                  className="relative w-full rounded-[40px] overflow-hidden shadow-2xl"
+                  animate={{ 
+                    y: [0, -20, 0],
+                    scale: [1, 1.05, 1],
+                    boxShadow: [
+                      "0px 20px 40px rgba(0,0,0,0.2)",
+                      "0px 40px 80px rgba(0,0,0,0.4)",
+                      "0px 20px 40px rgba(0,0,0,0.2)"
+                    ]
+                  }}
+                  transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
+                  className="relative w-full rounded-[40px] overflow-visible z-20"
                >
-                  <img src={config.heroImage} alt="Hero" className="w-full h-auto object-cover" />
+                  <img src={config.heroImage} alt="Hero" className="w-full h-auto object-cover rounded-[40px]" />
                </motion.div>
             ) : (
                <>
@@ -168,27 +176,30 @@ export function LandingPageRenderer({ config, pageId, preview, exportMode }: Ren
       </section>
 
       {/* Features */}
-      <section className="py-32 bg-slate-50/50">
+      <section className={cn("py-32", config.theme?.darkMode ? "bg-slate-950" : "bg-slate-50/50")}>
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-3xl mx-auto mb-20 space-y-4">
-            <h2 className="text-3xl md:text-5xl font-display font-bold tracking-tight">{config.features?.title}</h2>
+            <h2 className={cn("text-3xl md:text-5xl font-display font-bold tracking-tight", config.theme?.darkMode ? "text-white" : "text-slate-900")}>{config.features?.title}</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {config.features?.items?.map((item, i) => (
               <motion.div 
                 key={i}
-                {...(exportMode ? {} : { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, transition: { delay: i * 0.1 } })}
-                className="bg-white p-8 rounded-3xl border border-slate-200 space-y-6 hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-500"
+                {...(exportMode ? {} : { initial: { opacity: 0, scale: 0.9 }, whileInView: { opacity: 1, scale: 1 }, whileHover: { y: -10 }, transition: { duration: 0.3 } })}
+                className={cn(
+                  "p-8 rounded-[32px] border space-y-6 transition-all duration-500",
+                  config.theme?.darkMode ? "bg-slate-900 border-slate-800 shadow-xl hover:border-slate-700" : "bg-white border-slate-100 shadow-lg hover:shadow-xl hover:shadow-slate-200/50"
+                )}
               >
                 <div 
-                  style={{ backgroundColor: config.theme?.primaryColor + '10', color: config.theme?.primaryColor }}
-                  className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                  style={{ backgroundColor: config.theme?.primaryColor + '20', color: config.theme?.primaryColor }}
+                  className="w-14 h-14 rounded-2xl flex items-center justify-center"
                 >
                   {renderIcon(item.icon)}
                 </div>
                 <div className="space-y-2">
-                  <h3 className="text-xl font-bold">{item.title}</h3>
-                  <p className="text-slate-500 leading-relaxed">{item.description}</p>
+                  <h3 className={cn("text-xl font-bold", config.theme?.darkMode ? "text-white" : "text-slate-900")}>{item.title}</h3>
+                  <p className={cn("leading-relaxed", config.theme?.darkMode ? "text-slate-400" : "text-slate-500")}>{item.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -212,12 +223,18 @@ export function LandingPageRenderer({ config, pageId, preview, exportMode }: Ren
             <h2 className="text-4xl md:text-5xl font-display font-bold">{config.testimonials.title}</h2>
             <div className="grid md:grid-cols-3 gap-8">
               {config.testimonials.items.map((t, i) => (
-                <div key={i} className="bg-slate-50 p-8 rounded-3xl space-y-6 text-left">
-                  <p className="text-slate-600 leading-relaxed italic">"{t.content}"</p>
+                <div 
+                  key={i} 
+                  className={cn(
+                    "p-8 rounded-[32px] space-y-6 text-left border transition-all duration-300 hover:shadow-xl",
+                    config.theme?.darkMode ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-slate-100 text-slate-800"
+                  )}
+                >
+                  <p className={cn("leading-relaxed italic", config.theme?.darkMode ? "text-slate-400" : "text-slate-600")}>"{t.content}"</p>
                   <div className="flex items-center gap-4">
-                    <img src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full" />
+                    <img src={t.avatar} alt={t.name} className="w-12 h-12 rounded-full ring-2 ring-slate-100" />
                     <div>
-                      <div className="font-bold">{t.name}</div>
+                      <div className={cn("font-bold", config.theme?.darkMode ? "text-white" : "text-slate-900")}>{t.name}</div>
                       <div className="text-sm text-slate-500">{t.role}</div>
                     </div>
                   </div>
@@ -239,10 +256,10 @@ export function LandingPageRenderer({ config, pageId, preview, exportMode }: Ren
                  <div 
                    key={i}
                    className={cn(
-                     "relative p-10 rounded-[40px] border transition-all text-left flex flex-col h-full overflow-hidden",
+                     "relative p-10 rounded-[40px] border transition-all text-left flex flex-col h-full overflow-hidden hover:scale-105 duration-300",
                      plan.featured 
-                      ? "bg-black text-white border-black shadow-2xl scale-105 z-10" 
-                      : "bg-white border-slate-200"
+                      ? "bg-black text-white border-black shadow-2xl z-10" 
+                      : config.theme?.darkMode ? "bg-slate-900 border-slate-800 text-white" : "bg-white border-slate-200 text-slate-900"
                    )}
                  >
                    <div className="space-y-6 flex-1">

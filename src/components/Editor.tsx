@@ -13,7 +13,8 @@ import {
   Rocket,
   CheckCircle2,
   RefreshCw,
-  Download
+  Download,
+  Code
 } from 'lucide-react';
 import { renderToString } from 'react-dom/server';
 import { db } from '../lib/firebase';
@@ -129,6 +130,62 @@ export function Editor() {
     URL.revokeObjectURL(url);
   };
 
+  const handleOpenCodePen = () => {
+    if (!page) return;
+    const htmlContent = renderToString(
+      <LandingPageRenderer config={page.config} pageId={page.id} preview={false} exportMode={true} />
+    );
+
+    const fullHtml = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${page.name}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    html { fontFamily: ${page.config.theme?.fontFamily || 'Inter'}, sans-serif; }
+  </style>
+</head>
+<body>
+  ${htmlContent}
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('checkout-form');
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          alert('Formulário enviado!');
+        });
+      }
+    });
+  </script>
+</body>
+</html>`;
+
+    const data = {
+      title: page.name,
+      html: fullHtml,
+      editors: "100",
+    };
+
+    const form = document.createElement('form');
+    form.action = 'https://codepen.io/pen/define';
+    form.method = 'POST';
+    form.target = '_blank';
+
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'data';
+    input.value = JSON.stringify(data);
+
+    form.appendChild(input);
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+  };
+
   const handlePublish = async () => {
     if (!page) return;
     const zip = new JSZip();
@@ -155,7 +212,17 @@ export function Editor() {
 </html>`;
 
     zip.file("index.html", fullHtml);
-    zip.file("script.js", "// Adicione sua lógica JavaScript aqui");
+    zip.file("script.js", `
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('checkout-form');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert('Formulário enviado! Implemente a lógica de processamento aqui.');
+    });
+  }
+});
+    `);
     
     const content = await zip.generateAsync({type:"blob"});
     saveAs(content, `${page.slug}.zip`);
@@ -203,6 +270,13 @@ export function Editor() {
           >
             <Download className="w-4 h-4" />
             Baixar
+          </button>
+          <button 
+            onClick={handleOpenCodePen}
+            className="hidden sm:flex items-center gap-2 px-4 py-2 text-sm font-bold bg-white text-slate-800 rounded-xl hover:bg-slate-100 border border-slate-200 transition-all shadow-sm"
+          >
+            <Code className="w-4 h-4" />
+            CodePen
           </button>
           <button 
             onClick={handlePublish}

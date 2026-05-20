@@ -21,6 +21,9 @@ async function startServer() {
         body: {
           items: [{ title, unit_price: Number(price), quantity: Number(quantity) }],
           back_urls: { success: process.env.APP_URL },
+          payment_methods: {
+            excluded_payment_types: [],
+          },
         },
       });
       res.json({ id: result.id });
